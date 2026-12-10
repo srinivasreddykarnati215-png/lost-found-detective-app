@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, ImagePlus, MapPin, Search, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ImagePlus, MapPin, Search, X } from 'lucide-react'
 import { ItemCard, ItemPhoto } from '@/components/dashboard'
 import { createClient } from '@/lib/supabase/client'
 import { formatDate, type Report } from '@/lib/reports'
@@ -33,8 +33,6 @@ export function Browse({ items, title, onSelect }: { items: Report[]; title: str
   const filtered = items.filter(item => (filter === 'All' || item.report_type === filter.toLowerCase()) && `${item.title} ${item.description} ${item.location}`.toLowerCase().includes(query.toLowerCase()))
   return <div className="subpage"><div className="subpage-heading"><div className="eyebrow">CAMPUS COMMUNITY</div><h1>{title}</h1><p>{title === 'My reports' ? 'Keep track of the reports you have submitted.' : 'Explore items reported by your campus community.'}</p></div><div className="browse-toolbar"><label className="search-field"><Search size={18}/><span className="sr-only">Search items</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search items or locations..." /></label><div className="filter-group" aria-label="Filter items">{['All','Lost','Found'].map(x => <button key={x} className={filter === x ? 'active' : ''} onClick={() => setFilter(x)} aria-pressed={filter === x}>{x}</button>)}</div></div>{filtered.length ? <div className="items-grid browse-grid">{filtered.map(item => <ItemCard key={item.id} item={item} onSelect={onSelect}/>)}</div> : <div className="empty-state"><Search size={27}/><h2>No items found</h2><p>Try a different search or report an item to get started.</p></div>}</div>
 }
-
-export function Matches() { return <div className="subpage"><div className="subpage-heading"><div className="eyebrow">SMARTER CONNECTIONS</div><h1>Potential matches <Sparkles className="inline-icon" size={25}/></h1><p>AI matching is not connected yet. Browse reports while we build this feature.</p></div><div className="empty-state"><Sparkles size={27}/><h2>Coming soon</h2><p>There are no generated matches to show yet.</p></div></div> }
 
 export function ItemDialog({ item, onClose }: { item: Report; onClose: () => void }) {
   return <div className="dialog-backdrop" onClick={onClose}><section className="dialog" role="dialog" aria-modal="true" aria-labelledby="item-dialog-title" onClick={e => e.stopPropagation()}><button className="dialog-close" aria-label="Close item details" onClick={onClose}><X size={19}/></button><ItemPhoto item={item} className="dialog-photo"/><div className="dialog-body"><span className={`item-badge static ${item.report_type}`}><span/>{item.report_type}</span><h2 id="item-dialog-title">{item.title}</h2><p>{item.description}</p><div className="dialog-meta"><span><MapPin size={16}/> {item.location}</span><span>{formatDate(item.incident_date)}</span><span>Status: {item.status}</span></div></div></section></div>
