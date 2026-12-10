@@ -5,11 +5,11 @@ import { useRouter } from 'next/navigation'
 import { SearchCheck } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
-export function AuthForm() {
+export function AuthForm({ confirmationError = false }: { confirmationError?: boolean }) {
   const router = useRouter()
   const [signup, setSignup] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(confirmationError ? 'The confirmation link could not be verified. Open the latest link in the same browser you used to sign up, or try signing up again.' : '')
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setBusy(true); setMessage('')
@@ -28,7 +28,16 @@ export function AuthForm() {
     setBusy(false)
     if (result.error) {
       const code = result.error.code ?? ''
-      setMessage(code === 'email_not_confirmed' ? 'Please confirm your email before signing in.' : code.includes('rate_limit') || result.error.status === 429 ? 'Too many attempts. Please wait and try again.' : code === 'weak_password' ? 'Please choose a stronger password.' : signup ? 'Unable to create an account. Check your details or try again later.' : 'Unable to sign in. Check your email and password and try again.')
+      setMessage(
+        code === 'email_not_confirmed' ? 'Please confirm your email before signing in.'
+          : code.includes('rate_limit') || result.error.status === 429 ? 'Too many attempts. Please wait a moment and try again.'
+          : code === 'weak_password' ? 'Please choose a stronger password.'
+          : signup && code === 'email_address_invalid' ? 'Please use a real email address. Example and test domains are not supported.'
+          : signup && code === 'email_address_not_authorized' ? 'Confirmation emails cannot be sent to this address. Please use a different address or contact the app owner.'
+          : signup && code === 'validation_failed' ? 'Please check the details you entered.'
+          : !signup && (code === 'invalid_credentials' || code === 'invalid_grant') ? 'Invalid email or password.'
+          : 'Something went wrong. Please try again later.',
+      )
       return
     }
     if (result.data.session && result.data.user) {
